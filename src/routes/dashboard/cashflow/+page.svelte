@@ -30,53 +30,53 @@
 	const budgetUtilization = totalBudget > 0 ? (totalActual / totalBudget) * 100 : 0;
 </script>
 
-<div class="space-y-6">
-	<div class="flex items-center justify-between">
+<div class="space-y-4 sm:space-y-6">
+	<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 		<div>
-			<h1 class="text-3xl font-bold tracking-tight">Cashflow & Laporan</h1>
-			<p class="text-muted-foreground">Manajemen arus kas dan pelaporan keuangan</p>
+			<h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Cashflow & Laporan</h1>
+			<p class="text-sm text-muted-foreground sm:text-base">Manajemen arus kas dan pelaporan keuangan</p>
 		</div>
-		<div class="flex gap-2">
-			<Button variant="outline">Export PDF</Button>
-			<Button variant="outline">Export Excel</Button>
+		<div class="flex flex-col gap-2 sm:flex-row">
+			<Button variant="outline" class="w-full sm:w-auto">Export PDF</Button>
+			<Button variant="outline" class="w-full sm:w-auto">Export Excel</Button>
 		</div>
 	</div>
 
 	<!-- Summary Cards -->
-	<div class="grid gap-4 md:grid-cols-4">
+	<div class="grid gap-3 grid-cols-2 sm:gap-4 lg:grid-cols-4">
 		<Card>
 			<CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-				<CardTitle class="text-sm font-medium">Total Pemasukan</CardTitle>
-				<ArrowUpCircle class="h-4 w-4 text-green-600" />
+				<CardTitle class="text-xs sm:text-sm font-medium">Total Pemasukan</CardTitle>
+				<ArrowUpCircle class="h-4 w-4 shrink-0 text-green-600" />
 			</CardHeader>
 			<CardContent>
-				<div class="text-2xl font-bold text-green-600">{formatCurrency(totalIncome)}</div>
+				<div class="text-lg sm:text-2xl font-bold text-green-600 truncate">{formatCurrency(totalIncome)}</div>
 				<p class="text-xs text-muted-foreground">{transactions.filter((t) => t.type === 'income').length} transaksi</p>
 			</CardContent>
 		</Card>
 
 		<Card>
 			<CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-				<CardTitle class="text-sm font-medium">Total Pengeluaran</CardTitle>
-				<ArrowDownCircle class="h-4 w-4 text-destructive" />
+				<CardTitle class="text-xs sm:text-sm font-medium">Total Pengeluaran</CardTitle>
+				<ArrowDownCircle class="h-4 w-4 shrink-0 text-destructive" />
 			</CardHeader>
 			<CardContent>
-				<div class="text-2xl font-bold text-destructive">{formatCurrency(totalExpense)}</div>
+				<div class="text-lg sm:text-2xl font-bold text-destructive truncate">{formatCurrency(totalExpense)}</div>
 				<p class="text-xs text-muted-foreground">{transactions.filter((t) => t.type === 'expense').length} transaksi</p>
 			</CardContent>
 		</Card>
 
 		<Card>
 			<CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-				<CardTitle class="text-sm font-medium">Saldo</CardTitle>
+				<CardTitle class="text-xs sm:text-sm font-medium">Saldo</CardTitle>
 				{#if balance >= 0}
-					<TrendingUp class="h-4 w-4 text-green-600" />
+					<TrendingUp class="h-4 w-4 shrink-0 text-green-600" />
 				{:else}
-					<TrendingDown class="h-4 w-4 text-destructive" />
+					<TrendingDown class="h-4 w-4 shrink-0 text-destructive" />
 				{/if}
 			</CardHeader>
 			<CardContent>
-				<div class="text-2xl font-bold {balance >= 0 ? 'text-green-600' : 'text-destructive'}">
+				<div class="text-lg sm:text-2xl font-bold truncate {balance >= 0 ? 'text-green-600' : 'text-destructive'}">
 					{formatCurrency(balance)}
 				</div>
 				<p class="text-xs text-muted-foreground">Saldo bersih periode ini</p>
@@ -85,12 +85,12 @@
 
 		<Card>
 			<CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-				<CardTitle class="text-sm font-medium">Utilisasi Budget</CardTitle>
-				<DollarSign class="h-4 w-4 text-muted-foreground" />
+				<CardTitle class="text-xs sm:text-sm font-medium">Utilisasi Budget</CardTitle>
+				<DollarSign class="h-4 w-4 shrink-0 text-muted-foreground" />
 			</CardHeader>
 			<CardContent>
-				<div class="text-2xl font-bold">{budgetUtilization.toFixed(1)}%</div>
-				<p class="text-xs text-muted-foreground">{formatCurrency(totalActual)} dari {formatCurrency(totalBudget)}</p>
+				<div class="text-lg sm:text-2xl font-bold">{budgetUtilization.toFixed(1)}%</div>
+				<p class="text-xs text-muted-foreground truncate">{formatCurrency(totalActual)} dari {formatCurrency(totalBudget)}</p>
 			</CardContent>
 		</Card>
 	</div>
@@ -98,7 +98,7 @@
 	<!-- Budget Overview -->
 	<Card>
 		<CardHeader>
-			<CardTitle>Budget Overview - Januari 2025</CardTitle>
+			<CardTitle class="text-base sm:text-lg">Budget Overview - Januari 2025</CardTitle>
 		</CardHeader>
 		<CardContent>
 			<div class="space-y-4">
@@ -106,14 +106,14 @@
 					{@const utilization = budget.plannedAmount > 0 ? (budget.actualAmount / budget.plannedAmount) * 100 : 0}
 					{@const remaining = budget.plannedAmount - budget.actualAmount}
 					<div>
-						<div class="mb-2 flex items-center justify-between">
-							<div>
-								<p class="font-medium capitalize">{budget.category.replace('_', ' ')}</p>
-								<p class="text-sm text-muted-foreground">{budget.notes}</p>
+						<div class="mb-2 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+							<div class="min-w-0">
+								<p class="font-medium capitalize truncate">{budget.category.replace('_', ' ')}</p>
+								<p class="text-xs sm:text-sm text-muted-foreground truncate">{budget.notes}</p>
 							</div>
-							<div class="text-right">
-								<p class="font-semibold">{formatCurrency(budget.actualAmount)}</p>
-								<p class="text-sm text-muted-foreground">dari {formatCurrency(budget.plannedAmount)}</p>
+							<div class="text-left sm:text-right shrink-0">
+								<p class="text-sm sm:text-base font-semibold">{formatCurrency(budget.actualAmount)}</p>
+								<p class="text-xs sm:text-sm text-muted-foreground">dari {formatCurrency(budget.plannedAmount)}</p>
 							</div>
 						</div>
 						<div class="h-2 w-full rounded-full bg-muted">
@@ -128,7 +128,7 @@
 						</div>
 						<div class="mt-1 flex items-center justify-between text-xs text-muted-foreground">
 							<span>{utilization.toFixed(1)}% terpakai</span>
-							<span>Sisa: {formatCurrency(remaining)}</span>
+							<span class="truncate ml-2">Sisa: {formatCurrency(remaining)}</span>
 						</div>
 					</div>
 				{/each}
@@ -139,36 +139,36 @@
 	<!-- Recent Transactions -->
 	<Card>
 		<CardHeader>
-			<CardTitle>Transaksi Terkini</CardTitle>
+			<CardTitle class="text-base sm:text-lg">Transaksi Terkini</CardTitle>
 		</CardHeader>
 		<CardContent>
 			<div class="space-y-3">
 				{#each transactions as transaction}
-					<div class="flex items-center justify-between border-b pb-3 last:border-0">
-						<div class="flex items-center space-x-4">
+					<div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b pb-3 last:border-0">
+						<div class="flex items-center gap-3 min-w-0">
 							<div
-								class="flex h-10 w-10 items-center justify-center rounded-full {transaction.type ===
+								class="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full {transaction.type ===
 								'income'
 									? 'bg-green-100'
 									: 'bg-red-100'}"
 							>
 								{#if transaction.type === 'income'}
-									<ArrowUpCircle class="h-5 w-5 text-green-600" />
+									<ArrowUpCircle class="h-4 w-4 sm:h-5 sm:w-5 text-green-600" />
 								{:else}
-									<ArrowDownCircle class="h-5 w-5 text-destructive" />
+									<ArrowDownCircle class="h-4 w-4 sm:h-5 sm:w-5 text-destructive" />
 								{/if}
 							</div>
-							<div>
-								<p class="font-medium">{transaction.description}</p>
-								<div class="flex items-center gap-2 text-sm text-muted-foreground">
-									<span capitalize>{transaction.category.replace('_', ' ')}</span>
+							<div class="min-w-0">
+								<p class="font-medium text-sm sm:text-base truncate">{transaction.description}</p>
+								<div class="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm text-muted-foreground">
+									<span class="capitalize truncate">{transaction.category.replace('_', ' ')}</span>
 									<span>•</span>
-									<span>{new Date(transaction.date).toLocaleDateString('id-ID')}</span>
+									<span class="shrink-0">{new Date(transaction.date).toLocaleDateString('id-ID')}</span>
 								</div>
 							</div>
 						</div>
-						<div class="text-right">
-							<p class="font-semibold {transaction.type === 'income' ? 'text-green-600' : 'text-destructive'}">
+						<div class="text-left sm:text-right pl-11 sm:pl-0 shrink-0">
+							<p class="text-sm sm:text-base font-semibold {transaction.type === 'income' ? 'text-green-600' : 'text-destructive'}">
 								{transaction.type === 'income' ? '+' : '-'}{formatCurrency(transaction.amount)}
 							</p>
 						</div>

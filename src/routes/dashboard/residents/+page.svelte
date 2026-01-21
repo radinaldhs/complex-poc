@@ -2,6 +2,9 @@
 	import { Card, CardContent, CardHeader, CardTitle } from '$lib/components/ui/card';
 	import { Button } from '$lib/components/ui/button';
 	import { Dialog, DialogContent, DialogHeader, DialogTitle } from '$lib/components/ui/dialog';
+	import { Input } from '$lib/components/ui/input';
+	import { Label } from '$lib/components/ui/label';
+	import * as Select from '$lib/components/ui/select';
 	import { mockResidents } from '$lib/data/mock-data';
 	import type { Resident } from '$lib/types';
 	import { Home, Phone, Mail, Calendar, Users as UsersIcon, Plus, FileText, User } from 'lucide-svelte';
@@ -11,6 +14,18 @@
 	let selectedResident = $state<Resident | null>(null);
 	let detailDialogOpen = $state(false);
 	let addDialogOpen = $state(false);
+
+	// Form state for new resident
+	let formData = $state({
+		houseNumber: '',
+		name: '',
+		email: '',
+		phone: '',
+		ktpNumber: '',
+		occupancyType: '' as string,
+		moveInDate: '',
+		status: 'active' as string
+	});
 
 	function formatDate(date: Date): string {
 		return new Intl.DateTimeFormat('id-ID', {
@@ -26,23 +41,45 @@
 	}
 
 	function showAddDialog() {
+		resetForm();
 		addDialogOpen = true;
+	}
+
+	function resetForm() {
+		formData = {
+			houseNumber: '',
+			name: '',
+			email: '',
+			phone: '',
+			ktpNumber: '',
+			occupancyType: '',
+			moveInDate: '',
+			status: 'active'
+		};
+	}
+
+	function handleSubmit(e: Event) {
+		e.preventDefault();
+		// POC: Just log and close
+		console.log('New resident:', formData);
+		addDialogOpen = false;
+		resetForm();
 	}
 </script>
 
-<div class="space-y-6">
-	<div class="flex items-center justify-between">
+<div class="space-y-4 sm:space-y-6">
+	<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 		<div>
-			<h1 class="text-3xl font-bold tracking-tight">Data Penghuni</h1>
-			<p class="text-muted-foreground">Manajemen data penghuni River Valley Residence</p>
+			<h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Data Penghuni</h1>
+			<p class="text-sm text-muted-foreground sm:text-base">Manajemen data penghuni River Valley Residence</p>
 		</div>
-		<Button onclick={showAddDialog}>
+		<Button onclick={showAddDialog} class="w-full sm:w-auto">
 			<Plus class="mr-2 h-4 w-4" />
 			Tambah Penghuni
 		</Button>
 	</div>
 
-	<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+	<div class="grid gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
 		{#each residents as resident}
 			<Card>
 				<CardHeader>
@@ -111,7 +148,7 @@
 
 <!-- Detail Dialog -->
 <Dialog bind:open={detailDialogOpen}>
-	<DialogContent class="max-w-2xl max-h-[90vh] overflow-y-auto">
+	<DialogContent class="w-[95vw] max-w-2xl max-h-[85vh] sm:max-h-[90vh] overflow-y-auto">
 		<DialogHeader>
 			<DialogTitle>Detail Penghuni</DialogTitle>
 		</DialogHeader>
@@ -204,18 +241,97 @@
 
 <!-- Add Dialog -->
 <Dialog bind:open={addDialogOpen}>
-	<DialogContent>
+	<DialogContent class="w-[95vw] max-w-2xl max-h-[85vh] sm:max-h-[90vh] overflow-y-auto">
 		<DialogHeader>
 			<DialogTitle>Tambah Penghuni Baru</DialogTitle>
 		</DialogHeader>
-		<div class="space-y-4">
-			<p class="text-sm text-muted-foreground">
-				Form untuk menambah penghuni baru akan ditampilkan di sini. Pada implementasi penuh, form ini akan mencakup semua field yang diperlukan dan integrasi dengan backend untuk menyimpan data.
-			</p>
-			<div class="flex justify-end gap-2">
-				<Button variant="outline" onclick={() => (addDialogOpen = false)}>Batal</Button>
-				<Button onclick={() => { addDialogOpen = false; }}>Simpan</Button>
+		<form onsubmit={handleSubmit} class="space-y-4">
+			<div class="grid gap-4 sm:grid-cols-2">
+				<div class="space-y-2">
+					<Label for="houseNumber">Nomor Rumah <span class="text-destructive">*</span></Label>
+					<Input id="houseNumber" bind:value={formData.houseNumber} placeholder="A-01" required />
+				</div>
+
+				<div class="space-y-2">
+					<Label for="name">Nama Lengkap <span class="text-destructive">*</span></Label>
+					<Input id="name" bind:value={formData.name} placeholder="Nama lengkap" required />
+				</div>
+
+				<div class="space-y-2">
+					<Label for="email">Email</Label>
+					<Input id="email" type="email" bind:value={formData.email} placeholder="email@example.com" />
+				</div>
+
+				<div class="space-y-2">
+					<Label for="phone">No. Telepon <span class="text-destructive">*</span></Label>
+					<Input id="phone" bind:value={formData.phone} placeholder="08xxxxxxxxxx" required />
+				</div>
+
+				<div class="space-y-2">
+					<Label for="ktpNumber">No. KTP <span class="text-destructive">*</span></Label>
+					<Input id="ktpNumber" bind:value={formData.ktpNumber} placeholder="16 digit NIK" required />
+				</div>
+
+				<div class="space-y-2">
+					<Label>Tipe Hunian <span class="text-destructive">*</span></Label>
+					<Select.Root type="single" bind:value={formData.occupancyType}>
+						<Select.Trigger class="w-full">
+							{#if formData.occupancyType === 'owner'}
+								Pemilik
+							{:else if formData.occupancyType === 'tenant'}
+								Penyewa
+							{:else}
+								<span class="text-muted-foreground">Pilih tipe</span>
+							{/if}
+						</Select.Trigger>
+						<Select.Content>
+							<Select.Item value="owner">Pemilik</Select.Item>
+							<Select.Item value="tenant">Penyewa</Select.Item>
+						</Select.Content>
+					</Select.Root>
+				</div>
+
+				<div class="space-y-2">
+					<Label for="moveInDate">Tanggal Masuk <span class="text-destructive">*</span></Label>
+					<Input id="moveInDate" type="date" bind:value={formData.moveInDate} required />
+				</div>
+
+				<div class="space-y-2">
+					<Label>Status <span class="text-destructive">*</span></Label>
+					<Select.Root type="single" bind:value={formData.status}>
+						<Select.Trigger class="w-full">
+							{#if formData.status === 'active'}
+								Aktif
+							{:else if formData.status === 'inactive'}
+								Tidak Aktif
+							{:else}
+								<span class="text-muted-foreground">Pilih status</span>
+							{/if}
+						</Select.Trigger>
+						<Select.Content>
+							<Select.Item value="active">Aktif</Select.Item>
+							<Select.Item value="inactive">Tidak Aktif</Select.Item>
+						</Select.Content>
+					</Select.Root>
+				</div>
 			</div>
-		</div>
+
+			<div class="space-y-4">
+				<div class="space-y-2">
+					<Label for="ktpFile">Upload KTP</Label>
+					<Input id="ktpFile" type="file" accept="image/*,.pdf" />
+				</div>
+
+				<div class="space-y-2">
+					<Label for="kkFile">Upload Kartu Keluarga</Label>
+					<Input id="kkFile" type="file" accept="image/*,.pdf" />
+				</div>
+			</div>
+
+			<div class="flex flex-col-reverse gap-2 pt-4 sm:flex-row sm:justify-end">
+				<Button type="button" variant="outline" onclick={() => (addDialogOpen = false)}>Batal</Button>
+				<Button type="submit">Simpan</Button>
+			</div>
+		</form>
 	</DialogContent>
 </Dialog>

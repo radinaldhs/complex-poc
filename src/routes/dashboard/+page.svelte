@@ -397,14 +397,14 @@
 	});
 </script>
 
-<div class="space-y-8">
+<div class="space-y-6 sm:space-y-8">
 	<div>
-		<h1 class="text-3xl font-bold tracking-tight">Dashboard</h1>
-		<p class="text-muted-foreground">Overview sistem manajemen River Valley Residence</p>
+		<h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Dashboard</h1>
+		<p class="text-sm text-muted-foreground sm:text-base">Overview sistem manajemen River Valley Residence</p>
 	</div>
 
 	<!-- KPI Cards Grid -->
-	<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+	<div class="grid gap-3 grid-cols-2 sm:gap-4 lg:grid-cols-4">
 		<!-- Residents Card -->
 		<Card>
 			<CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -426,9 +426,9 @@
 				<Receipt class="h-4 w-4 text-muted-foreground" />
 			</CardHeader>
 			<CardContent>
-				<div class="text-2xl font-bold">{formatCurrency(data.billing.paidThisMonth)}</div>
+				<div class="text-lg font-bold truncate sm:text-2xl">{formatCurrency(data.billing.paidThisMonth)}</div>
 				<p class="text-xs text-muted-foreground">
-					Collection rate: {data.billing.collectionRate.toFixed(1)}%
+					Rate: {data.billing.collectionRate.toFixed(1)}%
 				</p>
 			</CardContent>
 		</Card>
@@ -440,8 +440,8 @@
 				<AlertCircle class="h-4 w-4 text-destructive" />
 			</CardHeader>
 			<CardContent>
-				<div class="text-2xl font-bold">{formatCurrency(data.billing.totalOutstanding)}</div>
-				<p class="text-xs text-muted-foreground">{data.billing.overdueCount} tagihan jatuh tempo</p>
+				<div class="text-lg font-bold truncate sm:text-2xl">{formatCurrency(data.billing.totalOutstanding)}</div>
+				<p class="text-xs text-muted-foreground">{data.billing.overdueCount} jatuh tempo</p>
 			</CardContent>
 		</Card>
 
@@ -456,7 +456,7 @@
 				{/if}
 			</CardHeader>
 			<CardContent>
-				<div class="text-2xl font-bold">{formatCurrency(data.cashflow.balance)}</div>
+				<div class="text-lg font-bold truncate sm:text-2xl">{formatCurrency(data.cashflow.balance)}</div>
 				<p class="text-xs text-muted-foreground">
 					Budget: {data.cashflow.budgetUtilization.toFixed(1)}%
 				</p>
@@ -465,7 +465,7 @@
 	</div>
 
 	<!-- Charts Grid - First Row -->
-	<div class="grid gap-4 md:grid-cols-2">
+	<div class="grid gap-3 sm:gap-4 md:grid-cols-2">
 		<!-- Income vs Expense Line Chart -->
 		<Card>
 			<CardHeader>
@@ -492,7 +492,7 @@
 	</div>
 
 	<!-- Charts Grid - Second Row -->
-	<div class="grid gap-4 md:grid-cols-3">
+	<div class="grid gap-3 sm:gap-4 sm:grid-cols-2 md:grid-cols-3">
 		<!-- Billing Category Pie Chart -->
 		<Card>
 			<CardHeader>
@@ -531,7 +531,7 @@
 	</div>
 
 	<!-- Charts Grid - Third Row (Full Width) -->
-	<div class="grid gap-4">
+	<div class="grid gap-3 sm:gap-4">
 		<!-- Cashflow Mixed Chart -->
 		<Card>
 			<CardHeader>
@@ -546,7 +546,7 @@
 	</div>
 
 	<!-- Details Grid -->
-	<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+	<div class="grid gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
 		<!-- Requests Summary -->
 		<Card>
 			<CardHeader>
@@ -599,22 +599,22 @@
 				<CardTitle>Cashflow Bulan Ini</CardTitle>
 			</CardHeader>
 			<CardContent class="space-y-3">
-				<div class="flex items-center justify-between">
+				<div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
 					<span class="text-sm text-muted-foreground">Pemasukan</span>
-					<span class="text-sm font-bold text-green-600"
+					<span class="text-sm font-bold text-green-600 truncate"
 						>{formatCurrency(data.cashflow.currentMonthIncome)}</span
 					>
 				</div>
-				<div class="flex items-center justify-between">
+				<div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
 					<span class="text-sm text-muted-foreground">Pengeluaran</span>
-					<span class="text-sm font-bold text-destructive"
+					<span class="text-sm font-bold text-destructive truncate"
 						>{formatCurrency(data.cashflow.currentMonthExpense)}</span
 					>
 				</div>
 				<div class="border-t pt-3">
-					<div class="flex items-center justify-between">
+					<div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
 						<span class="text-sm font-medium">Saldo</span>
-						<span class="text-sm font-bold {data.cashflow.balance >= 0 ? 'text-green-600' : 'text-destructive'}"
+						<span class="text-sm font-bold truncate {data.cashflow.balance >= 0 ? 'text-green-600' : 'text-destructive'}"
 							>{formatCurrency(data.cashflow.balance)}</span
 						>
 					</div>

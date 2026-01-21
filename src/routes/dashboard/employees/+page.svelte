@@ -2,6 +2,10 @@
 	import { Card, CardContent, CardHeader, CardTitle } from '$lib/components/ui/card';
 	import { Button } from '$lib/components/ui/button';
 	import { Dialog, DialogContent, DialogHeader, DialogTitle } from '$lib/components/ui/dialog';
+	import { Input } from '$lib/components/ui/input';
+	import { Label } from '$lib/components/ui/label';
+	import { Textarea } from '$lib/components/ui/textarea';
+	import * as Select from '$lib/components/ui/select';
 	import { mockEmployees, mockAttendance } from '$lib/data/mock-data';
 	import type { Employee } from '$lib/types';
 	import { Briefcase, Phone, Calendar, Plus, UserCheck, DollarSign, Mail, MapPin, IdCard, CheckCircle, XCircle } from 'lucide-svelte';
@@ -13,6 +17,25 @@
 	let detailDialogOpen = $state(false);
 	let addDialogOpen = $state(false);
 	let attendanceDialogOpen = $state(false);
+
+	// Employee form state
+	let employeeForm = $state({
+		name: '',
+		category: '' as string,
+		phone: '',
+		email: '',
+		baseSalary: '',
+		joinDate: '',
+		status: 'active' as string
+	});
+
+	// Attendance form state
+	let attendanceForm = $state({
+		date: '',
+		employeeId: '' as string,
+		status: '' as string,
+		notes: ''
+	});
 
 	function formatCurrency(amount: number): string {
 		return new Intl.NumberFormat('id-ID', {
@@ -44,29 +67,53 @@
 	}
 
 	function showAdd() {
+		resetEmployeeForm();
 		addDialogOpen = true;
 	}
 
 	function showAttendance() {
+		resetAttendanceForm();
 		attendanceDialogOpen = true;
+	}
+
+	function resetEmployeeForm() {
+		employeeForm = { name: '', category: '', phone: '', email: '', baseSalary: '', joinDate: '', status: 'active' };
+	}
+
+	function resetAttendanceForm() {
+		attendanceForm = { date: '', employeeId: '', status: '', notes: '' };
+	}
+
+	function handleEmployeeSubmit(e: Event) {
+		e.preventDefault();
+		console.log('New employee:', employeeForm);
+		addDialogOpen = false;
+		resetEmployeeForm();
+	}
+
+	function handleAttendanceSubmit(e: Event) {
+		e.preventDefault();
+		console.log('New attendance:', attendanceForm);
+		attendanceDialogOpen = false;
+		resetAttendanceForm();
 	}
 
 	const totalSalary = employees.reduce((sum, e) => sum + e.baseSalary, 0);
 	const presentToday = attendanceRecords.filter((a) => a.status === 'present').length;
 </script>
 
-<div class="space-y-6">
-	<div class="flex items-center justify-between">
+<div class="space-y-4 sm:space-y-6">
+	<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 		<div>
-			<h1 class="text-3xl font-bold tracking-tight">Data Karyawan & Absensi</h1>
-			<p class="text-muted-foreground">Manajemen data karyawan dan input absensi manual</p>
+			<h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Data Karyawan & Absensi</h1>
+			<p class="text-sm text-muted-foreground sm:text-base">Manajemen data karyawan dan input absensi manual</p>
 		</div>
-		<div class="flex gap-2">
-			<Button variant="outline" onclick={showAttendance}>
+		<div class="flex flex-col gap-2 sm:flex-row">
+			<Button variant="outline" onclick={showAttendance} class="w-full sm:w-auto">
 				<Plus class="mr-2 h-4 w-4" />
 				Input Absensi
 			</Button>
-			<Button onclick={showAdd}>
+			<Button onclick={showAdd} class="w-full sm:w-auto">
 				<Plus class="mr-2 h-4 w-4" />
 				Tambah Karyawan
 			</Button>
@@ -74,7 +121,7 @@
 	</div>
 
 	<!-- Summary Cards -->
-	<div class="grid gap-4 md:grid-cols-4">
+	<div class="grid gap-3 grid-cols-2 sm:gap-4 lg:grid-cols-4">
 		<Card>
 			<CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
 				<CardTitle class="text-sm font-medium">Total Karyawan</CardTitle>
@@ -121,43 +168,44 @@
 	</div>
 
 	<!-- Employee List -->
-	<div class="space-y-4">
+	<div class="space-y-3 sm:space-y-4">
 		{#each employees as employee}
 			{@const attendance = getRecentAttendance(employee.id)}
 			<Card>
-				<CardContent class="pt-6">
-					<div class="grid gap-4 md:grid-cols-12">
+				<CardContent class="p-4 sm:pt-6">
+					<div class="grid gap-3 sm:gap-4 grid-cols-2 sm:grid-cols-4 lg:grid-cols-12">
 						<!-- Employee Info -->
-						<div class="md:col-span-3">
-							<p class="text-sm font-medium text-muted-foreground">#{employee.employeeNumber}</p>
-							<p class="font-semibold">{employee.name}</p>
-							<p class="text-sm capitalize text-muted-foreground">{employee.category}</p>
+						<div class="col-span-1 sm:col-span-2 lg:col-span-3">
+							<p class="text-xs sm:text-sm font-medium text-muted-foreground">#{employee.employeeNumber}</p>
+							<p class="text-sm sm:text-base font-semibold">{employee.name}</p>
+							<p class="text-xs sm:text-sm capitalize text-muted-foreground">{employee.category}</p>
 						</div>
 
 						<!-- Contact -->
-						<div class="md:col-span-3">
-							<div class="space-y-1 text-sm">
+						<div class="col-span-1 sm:col-span-2 lg:col-span-3">
+							<div class="space-y-1 text-xs sm:text-sm">
 								<div class="flex items-center text-muted-foreground">
-									<Phone class="mr-2 h-4 w-4" />
+									<Phone class="mr-1 sm:mr-2 h-3 w-3 sm:h-4 sm:w-4" />
 									{employee.phone}
 								</div>
 								<div class="flex items-center text-muted-foreground">
-									<Calendar class="mr-2 h-4 w-4" />
+									<Calendar class="mr-1 sm:mr-2 h-3 w-3 sm:h-4 sm:w-4" />
 									{formatDate(employee.joinDate)}
 								</div>
 							</div>
 						</div>
 
 						<!-- Salary -->
-						<div class="md:col-span-2">
-							<p class="text-sm text-muted-foreground">Gaji Pokok</p>
-							<p class="font-semibold">{formatCurrency(employee.baseSalary)}</p>
+						<div class="col-span-1 lg:col-span-2">
+							<p class="text-xs sm:text-sm text-muted-foreground">Gaji Pokok</p>
+							<p class="text-sm sm:text-base font-semibold">{formatCurrency(employee.baseSalary)}</p>
 						</div>
 
 						<!-- Status -->
-						<div class="md:col-span-2">
+						<div class="col-span-1 lg:col-span-2">
+							<p class="text-xs text-muted-foreground sm:hidden mb-1">Status</p>
 							<span
-								class="rounded-full px-2.5 py-1 text-xs font-medium {employee.status === 'active'
+								class="rounded-full px-2 py-0.5 sm:px-2.5 sm:py-1 text-xs font-medium {employee.status === 'active'
 									? 'bg-green-100 text-green-700'
 									: 'bg-gray-100 text-gray-700'}"
 							>
@@ -166,9 +214,9 @@
 						</div>
 
 						<!-- Actions -->
-						<div class="flex gap-2 md:col-span-2">
-							<Button variant="outline" size="sm" onclick={() => showDetail(employee)}>Detail</Button>
-							<Button variant="outline" size="sm" onclick={() => showDetail(employee)}>Edit</Button>
+						<div class="col-span-2 sm:col-span-4 lg:col-span-2 flex gap-2 mt-2 sm:mt-0">
+							<Button variant="outline" size="sm" onclick={() => showDetail(employee)} class="flex-1 sm:flex-none">Detail</Button>
+							<Button variant="outline" size="sm" onclick={() => showDetail(employee)} class="flex-1 sm:flex-none">Edit</Button>
 						</div>
 					</div>
 
@@ -205,7 +253,7 @@
 
 <!-- Detail Dialog -->
 <Dialog bind:open={detailDialogOpen}>
-	<DialogContent class="max-w-3xl max-h-[90vh] overflow-y-auto">
+	<DialogContent class="w-[95vw] max-w-3xl max-h-[85vh] sm:max-h-[90vh] overflow-y-auto">
 		<DialogHeader>
 			<DialogTitle>Detail Karyawan</DialogTitle>
 		</DialogHeader>
@@ -392,53 +440,156 @@
 
 <!-- Add Dialog -->
 <Dialog bind:open={addDialogOpen}>
-	<DialogContent>
+	<DialogContent class="w-[95vw] max-w-2xl max-h-[85vh] sm:max-h-[90vh] overflow-y-auto">
 		<DialogHeader>
 			<DialogTitle>Tambah Karyawan Baru</DialogTitle>
 		</DialogHeader>
-		<div class="space-y-4">
-			<p class="text-sm text-muted-foreground">
-				Form penambahan karyawan baru akan ditampilkan di sini. Pada implementasi penuh, form ini akan mencakup:
-			</p>
-			<ul class="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-				<li>Generate nomor karyawan otomatis</li>
-				<li>Input nama lengkap</li>
-				<li>Pilih kategori (Cleaning Service, Maintenance, Administrative, dll)</li>
-				<li>Input nomor telepon dan email</li>
-				<li>Input alamat lengkap</li>
-				<li>Upload dokumen KTP</li>
-				<li>Set gaji pokok dan tunjangan</li>
-				<li>Set tanggal bergabung</li>
-			</ul>
-			<div class="flex justify-end gap-2 pt-4">
-				<Button variant="outline" onclick={() => (addDialogOpen = false)}>Batal</Button>
-				<Button onclick={() => { addDialogOpen = false; }}>Simpan</Button>
+		<form onsubmit={handleEmployeeSubmit} class="space-y-4">
+			<div class="grid gap-4 sm:grid-cols-2">
+				<div class="space-y-2">
+					<Label for="empName">Nama Lengkap <span class="text-destructive">*</span></Label>
+					<Input id="empName" bind:value={employeeForm.name} placeholder="Nama lengkap" required />
+				</div>
+
+				<div class="space-y-2">
+					<Label>Kategori <span class="text-destructive">*</span></Label>
+					<Select.Root type="single" bind:value={employeeForm.category}>
+						<Select.Trigger class="w-full">
+							{#if employeeForm.category === 'cleaning'}
+								Cleaning Service
+							{:else if employeeForm.category === 'maintenance'}
+								Maintenance
+							{:else if employeeForm.category === 'security'}
+								Security
+							{:else if employeeForm.category === 'administrative'}
+								Administrative
+							{:else}
+								<span class="text-muted-foreground">Pilih kategori</span>
+							{/if}
+						</Select.Trigger>
+						<Select.Content>
+							<Select.Item value="cleaning">Cleaning Service</Select.Item>
+							<Select.Item value="maintenance">Maintenance</Select.Item>
+							<Select.Item value="security">Security</Select.Item>
+							<Select.Item value="administrative">Administrative</Select.Item>
+						</Select.Content>
+					</Select.Root>
+				</div>
+
+				<div class="space-y-2">
+					<Label for="empPhone">No. Telepon <span class="text-destructive">*</span></Label>
+					<Input id="empPhone" bind:value={employeeForm.phone} placeholder="08xxxxxxxxxx" required />
+				</div>
+
+				<div class="space-y-2">
+					<Label for="empEmail">Email</Label>
+					<Input id="empEmail" type="email" bind:value={employeeForm.email} placeholder="email@example.com" />
+				</div>
+
+				<div class="space-y-2">
+					<Label for="empSalary">Gaji Pokok <span class="text-destructive">*</span></Label>
+					<Input id="empSalary" type="number" bind:value={employeeForm.baseSalary} placeholder="3000000" required />
+				</div>
+
+				<div class="space-y-2">
+					<Label for="empJoinDate">Tanggal Bergabung <span class="text-destructive">*</span></Label>
+					<Input id="empJoinDate" type="date" bind:value={employeeForm.joinDate} required />
+				</div>
+
+				<div class="space-y-2">
+					<Label>Status <span class="text-destructive">*</span></Label>
+					<Select.Root type="single" bind:value={employeeForm.status}>
+						<Select.Trigger class="w-full">
+							{#if employeeForm.status === 'active'}
+								Aktif
+							{:else if employeeForm.status === 'inactive'}
+								Tidak Aktif
+							{:else}
+								<span class="text-muted-foreground">Pilih status</span>
+							{/if}
+						</Select.Trigger>
+						<Select.Content>
+							<Select.Item value="active">Aktif</Select.Item>
+							<Select.Item value="inactive">Tidak Aktif</Select.Item>
+						</Select.Content>
+					</Select.Root>
+				</div>
 			</div>
-		</div>
+
+			<div class="flex flex-col-reverse gap-2 pt-4 sm:flex-row sm:justify-end">
+				<Button type="button" variant="outline" onclick={() => (addDialogOpen = false)}>Batal</Button>
+				<Button type="submit">Simpan</Button>
+			</div>
+		</form>
 	</DialogContent>
 </Dialog>
 
 <!-- Attendance Dialog -->
 <Dialog bind:open={attendanceDialogOpen}>
-	<DialogContent>
+	<DialogContent class="w-[95vw] max-w-2xl max-h-[85vh] sm:max-h-[90vh] overflow-y-auto">
 		<DialogHeader>
 			<DialogTitle>Input Absensi Manual</DialogTitle>
 		</DialogHeader>
-		<div class="space-y-4">
-			<p class="text-sm text-muted-foreground">
-				Form input absensi manual akan ditampilkan di sini. Pada implementasi penuh, form ini akan mencakup:
-			</p>
-			<ul class="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-				<li>Pilih tanggal absensi</li>
-				<li>Pilih karyawan dari dropdown (atau multiple select untuk bulk input)</li>
-				<li>Pilih status: Hadir / Tidak Hadir</li>
-				<li>Input catatan (optional)</li>
-				<li>Preview sebelum menyimpan</li>
-			</ul>
-			<div class="flex justify-end gap-2 pt-4">
-				<Button variant="outline" onclick={() => (attendanceDialogOpen = false)}>Batal</Button>
-				<Button onclick={() => { attendanceDialogOpen = false; }}>Simpan</Button>
+		<form onsubmit={handleAttendanceSubmit} class="space-y-4">
+			<div class="grid gap-4 sm:grid-cols-2">
+				<div class="space-y-2">
+					<Label for="attDate">Tanggal <span class="text-destructive">*</span></Label>
+					<Input id="attDate" type="date" bind:value={attendanceForm.date} required />
+				</div>
+
+				<div class="space-y-2">
+					<Label>Karyawan <span class="text-destructive">*</span></Label>
+					<Select.Root type="single" bind:value={attendanceForm.employeeId}>
+						<Select.Trigger class="w-full">
+							{#if attendanceForm.employeeId}
+								{employees.find(e => e.id === attendanceForm.employeeId)?.name || 'Pilih karyawan'}
+							{:else}
+								<span class="text-muted-foreground">Pilih karyawan</span>
+							{/if}
+						</Select.Trigger>
+						<Select.Content>
+							{#each employees as emp}
+								<Select.Item value={emp.id}>{emp.name} - {emp.category}</Select.Item>
+							{/each}
+						</Select.Content>
+					</Select.Root>
+				</div>
+
+				<div class="space-y-2 sm:col-span-2">
+					<Label>Status Kehadiran <span class="text-destructive">*</span></Label>
+					<Select.Root type="single" bind:value={attendanceForm.status}>
+						<Select.Trigger class="w-full">
+							{#if attendanceForm.status === 'present'}
+								Hadir
+							{:else if attendanceForm.status === 'absent'}
+								Tidak Hadir
+							{:else if attendanceForm.status === 'leave'}
+								Cuti
+							{:else if attendanceForm.status === 'sick'}
+								Sakit
+							{:else}
+								<span class="text-muted-foreground">Pilih status</span>
+							{/if}
+						</Select.Trigger>
+						<Select.Content>
+							<Select.Item value="present">Hadir</Select.Item>
+							<Select.Item value="absent">Tidak Hadir</Select.Item>
+							<Select.Item value="leave">Cuti</Select.Item>
+							<Select.Item value="sick">Sakit</Select.Item>
+						</Select.Content>
+					</Select.Root>
+				</div>
+
+				<div class="space-y-2 sm:col-span-2">
+					<Label for="attNotes">Catatan</Label>
+					<Textarea id="attNotes" bind:value={attendanceForm.notes} placeholder="Catatan tambahan (opsional)" rows={3} />
+				</div>
 			</div>
-		</div>
+
+			<div class="flex flex-col-reverse gap-2 pt-4 sm:flex-row sm:justify-end">
+				<Button type="button" variant="outline" onclick={() => (attendanceDialogOpen = false)}>Batal</Button>
+				<Button type="submit">Simpan</Button>
+			</div>
+		</form>
 	</DialogContent>
 </Dialog>

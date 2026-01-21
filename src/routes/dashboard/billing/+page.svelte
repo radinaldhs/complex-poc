@@ -2,6 +2,10 @@
 	import { Card, CardContent, CardHeader, CardTitle } from '$lib/components/ui/card';
 	import { Button } from '$lib/components/ui/button';
 	import { Dialog, DialogContent, DialogHeader, DialogTitle } from '$lib/components/ui/dialog';
+	import { Input } from '$lib/components/ui/input';
+	import { Label } from '$lib/components/ui/label';
+	import { Textarea } from '$lib/components/ui/textarea';
+	import * as Select from '$lib/components/ui/select';
 	import { mockBillings, mockResidents } from '$lib/data/mock-data';
 	import type { Billing } from '$lib/types';
 	import { Receipt, Plus, FileText, CheckCircle, Clock, AlertCircle, Calendar, Home, User } from 'lucide-svelte';
@@ -11,6 +15,19 @@
 	let selectedBilling = $state<Billing | null>(null);
 	let detailDialogOpen = $state(false);
 	let addDialogOpen = $state(false);
+
+	// Form state for new billing
+	let formData = $state({
+		residentId: '' as string,
+		category: '' as string,
+		period: '',
+		amount: '',
+		fineAmount: '',
+		discount: '',
+		dueDate: '',
+		status: 'draft' as string,
+		notes: ''
+	});
 
 	function formatCurrency(amount: number): string {
 		return new Intl.NumberFormat('id-ID', {
@@ -66,24 +83,46 @@
 	}
 
 	function showAddDialog() {
+		resetForm();
 		addDialogOpen = true;
+	}
+
+	function resetForm() {
+		formData = {
+			residentId: '',
+			category: '',
+			period: '',
+			amount: '',
+			fineAmount: '',
+			discount: '',
+			dueDate: '',
+			status: 'draft',
+			notes: ''
+		};
+	}
+
+	function handleSubmit(e: Event) {
+		e.preventDefault();
+		console.log('New billing:', formData);
+		addDialogOpen = false;
+		resetForm();
 	}
 </script>
 
-<div class="space-y-6">
-	<div class="flex items-center justify-between">
+<div class="space-y-4 sm:space-y-6">
+	<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 		<div>
-			<h1 class="text-3xl font-bold tracking-tight">Tagihan IPL & Air</h1>
-			<p class="text-muted-foreground">Manajemen tagihan dan pembayaran</p>
+			<h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Tagihan IPL & Air</h1>
+			<p class="text-sm text-muted-foreground sm:text-base">Manajemen tagihan dan pembayaran</p>
 		</div>
-		<Button onclick={showAddDialog}>
+		<Button onclick={showAddDialog} class="w-full sm:w-auto">
 			<Plus class="mr-2 h-4 w-4" />
 			Buat Tagihan
 		</Button>
 	</div>
 
 	<!-- Summary Cards -->
-	<div class="grid gap-4 md:grid-cols-3">
+	<div class="grid gap-3 grid-cols-1 sm:gap-4 sm:grid-cols-3">
 		<Card>
 			<CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
 				<CardTitle class="text-sm font-medium">Total Tagihan</CardTitle>
@@ -121,38 +160,41 @@
 	</div>
 
 	<!-- Billing List -->
-	<div class="space-y-4">
+	<div class="space-y-3 sm:space-y-4">
 		{#each billings as billing}
 			{@const statusConfig = getStatusConfig(billing.status)}
 			{@const totalPaid = getTotalPaid(billing)}
 			{@const remaining = billing.totalAmount - totalPaid}
 			<Card>
-				<CardContent class="pt-6">
-					<div class="grid gap-4 md:grid-cols-12">
+				<CardContent class="p-4 sm:pt-6">
+					<div class="grid gap-3 sm:gap-4 grid-cols-2 sm:grid-cols-4 lg:grid-cols-12">
 						<!-- Resident Info -->
-						<div class="md:col-span-3">
+						<div class="col-span-1 sm:col-span-2 lg:col-span-3">
+							<p class="text-xs text-muted-foreground sm:hidden">Penghuni</p>
 							<p class="text-sm font-medium">{getResidentName(billing.residentId)}</p>
-							<p class="text-sm text-muted-foreground">{getResidentHouse(billing.residentId)}</p>
+							<p class="text-xs sm:text-sm text-muted-foreground">{getResidentHouse(billing.residentId)}</p>
 						</div>
 
 						<!-- Billing Details -->
-						<div class="md:col-span-3">
+						<div class="col-span-1 sm:col-span-1 lg:col-span-2">
+							<p class="text-xs text-muted-foreground sm:hidden">Kategori</p>
 							<p class="text-sm font-medium capitalize">{billing.category === 'ipl' ? 'IPL' : 'Air'}</p>
-							<p class="text-sm text-muted-foreground">{formatPeriod(billing.period)}</p>
+							<p class="text-xs sm:text-sm text-muted-foreground">{formatPeriod(billing.period)}</p>
 						</div>
 
 						<!-- Amount -->
-						<div class="md:col-span-3">
-							<p class="text-sm text-muted-foreground">Total Tagihan</p>
-							<p class="font-semibold">{formatCurrency(billing.totalAmount)}</p>
+						<div class="col-span-1 sm:col-span-1 lg:col-span-3">
+							<p class="text-xs text-muted-foreground">Total Tagihan</p>
+							<p class="text-sm sm:text-base font-semibold">{formatCurrency(billing.totalAmount)}</p>
 							{#if billing.fineAmount > 0}
 								<p class="text-xs text-destructive">Denda: {formatCurrency(billing.fineAmount)}</p>
 							{/if}
 						</div>
 
 						<!-- Payment Status -->
-						<div class="md:col-span-2">
-							<span class="rounded-full px-2.5 py-1 text-xs font-medium {statusConfig.class}">
+						<div class="col-span-1 lg:col-span-2">
+							<p class="text-xs text-muted-foreground sm:hidden mb-1">Status</p>
+							<span class="rounded-full px-2 py-0.5 sm:px-2.5 sm:py-1 text-xs font-medium {statusConfig.class}">
 								{statusConfig.label}
 							</span>
 							{#if billing.status === 'cicil'}
@@ -163,8 +205,8 @@
 						</div>
 
 						<!-- Actions -->
-						<div class="flex gap-2 md:col-span-1">
-							<Button variant="outline" size="sm" onclick={() => showDetail(billing)}>Detail</Button>
+						<div class="col-span-2 sm:col-span-4 lg:col-span-2 flex gap-2 mt-2 sm:mt-0 lg:justify-end">
+							<Button variant="outline" size="sm" onclick={() => showDetail(billing)} class="flex-1 sm:flex-none">Detail</Button>
 						</div>
 					</div>
 
@@ -192,7 +234,7 @@
 
 <!-- Detail Dialog -->
 <Dialog bind:open={detailDialogOpen}>
-	<DialogContent class="max-w-3xl max-h-[90vh] overflow-y-auto">
+	<DialogContent class="w-[95vw] max-w-3xl max-h-[85vh] sm:max-h-[90vh] overflow-y-auto">
 		<DialogHeader>
 			<DialogTitle>Detail Tagihan</DialogTitle>
 		</DialogHeader>
@@ -331,27 +373,104 @@
 
 <!-- Add Dialog -->
 <Dialog bind:open={addDialogOpen}>
-	<DialogContent>
+	<DialogContent class="w-[95vw] max-w-2xl max-h-[85vh] sm:max-h-[90vh] overflow-y-auto">
 		<DialogHeader>
 			<DialogTitle>Buat Tagihan Baru</DialogTitle>
 		</DialogHeader>
-		<div class="space-y-4">
-			<p class="text-sm text-muted-foreground">
-				Form pembuatan tagihan baru akan ditampilkan di sini. Pada implementasi penuh, form ini akan mencakup:
-			</p>
-			<ul class="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-				<li>Pilih penghuni dari dropdown</li>
-				<li>Pilih kategori (IPL/Air)</li>
-				<li>Pilih periode tagihan</li>
-				<li>Input nominal tagihan</li>
-				<li>Tambah denda/diskon (optional)</li>
-				<li>Set tanggal jatuh tempo</li>
-				<li>Tambah catatan (optional)</li>
-			</ul>
-			<div class="flex justify-end gap-2 pt-4">
-				<Button variant="outline" onclick={() => (addDialogOpen = false)}>Batal</Button>
-				<Button onclick={() => { addDialogOpen = false; }}>Simpan</Button>
+		<form onsubmit={handleSubmit} class="space-y-4">
+			<div class="grid gap-4 sm:grid-cols-2">
+				<div class="space-y-2 sm:col-span-2">
+					<Label>Penghuni <span class="text-destructive">*</span></Label>
+					<Select.Root type="single" bind:value={formData.residentId}>
+						<Select.Trigger class="w-full">
+							{#if formData.residentId}
+								{@const resident = mockResidents.find(r => r.id === formData.residentId)}
+								{resident?.name} - {resident?.houseNumber}
+							{:else}
+								<span class="text-muted-foreground">Pilih penghuni</span>
+							{/if}
+						</Select.Trigger>
+						<Select.Content>
+							{#each mockResidents as resident}
+								<Select.Item value={resident.id}>{resident.name} - {resident.houseNumber}</Select.Item>
+							{/each}
+						</Select.Content>
+					</Select.Root>
+				</div>
+
+				<div class="space-y-2">
+					<Label>Kategori <span class="text-destructive">*</span></Label>
+					<Select.Root type="single" bind:value={formData.category}>
+						<Select.Trigger class="w-full">
+							{#if formData.category === 'ipl'}
+								IPL
+							{:else if formData.category === 'water'}
+								Air
+							{:else}
+								<span class="text-muted-foreground">Pilih kategori</span>
+							{/if}
+						</Select.Trigger>
+						<Select.Content>
+							<Select.Item value="ipl">IPL</Select.Item>
+							<Select.Item value="water">Air</Select.Item>
+						</Select.Content>
+					</Select.Root>
+				</div>
+
+				<div class="space-y-2">
+					<Label for="period">Periode <span class="text-destructive">*</span></Label>
+					<Input id="period" type="month" bind:value={formData.period} required />
+				</div>
+
+				<div class="space-y-2">
+					<Label for="amount">Nominal Tagihan <span class="text-destructive">*</span></Label>
+					<Input id="amount" type="number" bind:value={formData.amount} placeholder="0" required />
+				</div>
+
+				<div class="space-y-2">
+					<Label for="dueDate">Tanggal Jatuh Tempo <span class="text-destructive">*</span></Label>
+					<Input id="dueDate" type="date" bind:value={formData.dueDate} required />
+				</div>
+
+				<div class="space-y-2">
+					<Label for="fineAmount">Denda</Label>
+					<Input id="fineAmount" type="number" bind:value={formData.fineAmount} placeholder="0" />
+				</div>
+
+				<div class="space-y-2">
+					<Label for="discount">Diskon</Label>
+					<Input id="discount" type="number" bind:value={formData.discount} placeholder="0" />
+				</div>
+
+				<div class="space-y-2 sm:col-span-2">
+					<Label>Status <span class="text-destructive">*</span></Label>
+					<Select.Root type="single" bind:value={formData.status}>
+						<Select.Trigger class="w-full">
+							{#if formData.status === 'draft'}
+								Draft
+							{:else if formData.status === 'published'}
+								Terbit
+							{:else}
+								<span class="text-muted-foreground">Pilih status</span>
+							{/if}
+						</Select.Trigger>
+						<Select.Content>
+							<Select.Item value="draft">Draft</Select.Item>
+							<Select.Item value="published">Terbit</Select.Item>
+						</Select.Content>
+					</Select.Root>
+				</div>
+
+				<div class="space-y-2 sm:col-span-2">
+					<Label for="notes">Catatan</Label>
+					<Textarea id="notes" bind:value={formData.notes} placeholder="Catatan tambahan..." rows={3} />
+				</div>
 			</div>
-		</div>
+
+			<div class="flex flex-col-reverse gap-2 pt-4 sm:flex-row sm:justify-end">
+				<Button type="button" variant="outline" onclick={() => (addDialogOpen = false)}>Batal</Button>
+				<Button type="submit">Simpan</Button>
+			</div>
+		</form>
 	</DialogContent>
 </Dialog>

@@ -2,6 +2,9 @@
 	import { Card, CardContent, CardHeader, CardTitle } from '$lib/components/ui/card';
 	import { Button } from '$lib/components/ui/button';
 	import { Dialog, DialogContent, DialogHeader, DialogTitle } from '$lib/components/ui/dialog';
+	import { Input } from '$lib/components/ui/input';
+	import { Label } from '$lib/components/ui/label';
+	import * as Select from '$lib/components/ui/select';
 	import { mockSecurityStaff } from '$lib/data/mock-data';
 	import type { SecurityStaff } from '$lib/types';
 	import { ShieldCheck, Phone, Mail, Clock, Plus, UserCheck, MapPin, IdCard } from 'lucide-svelte';
@@ -11,6 +14,18 @@
 	let selectedStaff = $state<SecurityStaff | null>(null);
 	let detailDialogOpen = $state(false);
 	let addDialogOpen = $state(false);
+
+	// Form state
+	let formData = $state({
+		name: '',
+		type: '' as string,
+		position: '',
+		phone: '',
+		email: '',
+		shiftSchedule: '',
+		joinDate: '',
+		status: 'active' as string
+	});
 
 	function formatDate(date: Date): string {
 		return new Intl.DateTimeFormat('id-ID', {
@@ -26,24 +41,45 @@
 	}
 
 	function showAdd() {
+		resetForm();
 		addDialogOpen = true;
+	}
+
+	function resetForm() {
+		formData = {
+			name: '',
+			type: '',
+			position: '',
+			phone: '',
+			email: '',
+			shiftSchedule: '',
+			joinDate: '',
+			status: 'active'
+		};
+	}
+
+	function handleSubmit(e: Event) {
+		e.preventDefault();
+		console.log('New staff:', formData);
+		addDialogOpen = false;
+		resetForm();
 	}
 </script>
 
-<div class="space-y-6">
-	<div class="flex items-center justify-between">
+<div class="space-y-4 sm:space-y-6">
+	<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 		<div>
-			<h1 class="text-3xl font-bold tracking-tight">Data Satpam & Pengurus</h1>
-			<p class="text-muted-foreground">Manajemen data satpam dan pengurus paguyuban</p>
+			<h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Data Satpam & Pengurus</h1>
+			<p class="text-sm text-muted-foreground sm:text-base">Manajemen data satpam dan pengurus paguyuban</p>
 		</div>
-		<Button onclick={showAdd}>
+		<Button onclick={showAdd} class="w-full sm:w-auto">
 			<Plus class="mr-2 h-4 w-4" />
 			Tambah Staff
 		</Button>
 	</div>
 
 	<!-- Summary Cards -->
-	<div class="grid gap-4 md:grid-cols-3">
+	<div class="grid gap-3 grid-cols-1 sm:gap-4 sm:grid-cols-3">
 		<Card>
 			<CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
 				<CardTitle class="text-sm font-medium">Total Staff</CardTitle>
@@ -83,7 +119,7 @@
 	</div>
 
 	<!-- Staff List -->
-	<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+	<div class="grid gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
 		{#each securityStaff as staff}
 			<Card>
 				<CardHeader>
@@ -149,7 +185,7 @@
 
 <!-- Detail Dialog -->
 <Dialog bind:open={detailDialogOpen}>
-	<DialogContent class="max-w-2xl max-h-[90vh] overflow-y-auto">
+	<DialogContent class="w-[95vw] max-w-2xl max-h-[85vh] sm:max-h-[90vh] overflow-y-auto">
 		<DialogHeader>
 			<DialogTitle>Detail {selectedStaff?.type === 'satpam' ? 'Satpam' : 'Pengurus'}</DialogTitle>
 		</DialogHeader>
@@ -281,27 +317,89 @@
 
 <!-- Add Dialog -->
 <Dialog bind:open={addDialogOpen}>
-	<DialogContent>
+	<DialogContent class="w-[95vw] max-w-2xl max-h-[85vh] sm:max-h-[90vh] overflow-y-auto">
 		<DialogHeader>
 			<DialogTitle>Tambah Staff Baru</DialogTitle>
 		</DialogHeader>
-		<div class="space-y-4">
-			<p class="text-sm text-muted-foreground">
-				Form penambahan staff baru akan ditampilkan di sini. Pada implementasi penuh, form ini akan mencakup:
-			</p>
-			<ul class="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-				<li>Pilih tipe (Satpam/Pengurus)</li>
-				<li>Input nama lengkap dan posisi</li>
-				<li>Input nomor telepon dan email</li>
-				<li>Input alamat</li>
-				<li>Upload dokumen KTP</li>
-				<li>Set jadwal shift (untuk satpam)</li>
-				<li>Set tanggal bergabung</li>
-			</ul>
-			<div class="flex justify-end gap-2 pt-4">
-				<Button variant="outline" onclick={() => (addDialogOpen = false)}>Batal</Button>
-				<Button onclick={() => { addDialogOpen = false; }}>Simpan</Button>
+		<form onsubmit={handleSubmit} class="space-y-4">
+			<div class="grid gap-4 sm:grid-cols-2">
+				<div class="space-y-2">
+					<Label for="staffName">Nama Lengkap <span class="text-destructive">*</span></Label>
+					<Input id="staffName" bind:value={formData.name} placeholder="Nama lengkap" required />
+				</div>
+
+				<div class="space-y-2">
+					<Label>Tipe <span class="text-destructive">*</span></Label>
+					<Select.Root type="single" bind:value={formData.type}>
+						<Select.Trigger class="w-full">
+							{#if formData.type === 'satpam'}
+								Satpam
+							{:else if formData.type === 'pengurus'}
+								Pengurus
+							{:else}
+								<span class="text-muted-foreground">Pilih tipe</span>
+							{/if}
+						</Select.Trigger>
+						<Select.Content>
+							<Select.Item value="satpam">Satpam</Select.Item>
+							<Select.Item value="pengurus">Pengurus</Select.Item>
+						</Select.Content>
+					</Select.Root>
+				</div>
+
+				{#if formData.type === 'pengurus'}
+					<div class="space-y-2">
+						<Label for="staffPosition">Posisi <span class="text-destructive">*</span></Label>
+						<Input id="staffPosition" bind:value={formData.position} placeholder="Ketua RT, Sekretaris, dll" required />
+					</div>
+				{/if}
+
+				{#if formData.type === 'satpam'}
+					<div class="space-y-2">
+						<Label for="staffShift">Jadwal Shift <span class="text-destructive">*</span></Label>
+						<Input id="staffShift" bind:value={formData.shiftSchedule} placeholder="Shift Pagi (06:00 - 14:00)" required />
+					</div>
+				{/if}
+
+				<div class="space-y-2">
+					<Label for="staffPhone">No. Telepon <span class="text-destructive">*</span></Label>
+					<Input id="staffPhone" bind:value={formData.phone} placeholder="08xxxxxxxxxx" required />
+				</div>
+
+				<div class="space-y-2">
+					<Label for="staffEmail">Email</Label>
+					<Input id="staffEmail" type="email" bind:value={formData.email} placeholder="email@example.com" />
+				</div>
+
+				<div class="space-y-2">
+					<Label for="staffJoinDate">Tanggal Bergabung <span class="text-destructive">*</span></Label>
+					<Input id="staffJoinDate" type="date" bind:value={formData.joinDate} required />
+				</div>
+
+				<div class="space-y-2">
+					<Label>Status <span class="text-destructive">*</span></Label>
+					<Select.Root type="single" bind:value={formData.status}>
+						<Select.Trigger class="w-full">
+							{#if formData.status === 'active'}
+								Aktif
+							{:else if formData.status === 'inactive'}
+								Tidak Aktif
+							{:else}
+								<span class="text-muted-foreground">Pilih status</span>
+							{/if}
+						</Select.Trigger>
+						<Select.Content>
+							<Select.Item value="active">Aktif</Select.Item>
+							<Select.Item value="inactive">Tidak Aktif</Select.Item>
+						</Select.Content>
+					</Select.Root>
+				</div>
 			</div>
-		</div>
+
+			<div class="flex flex-col-reverse gap-2 pt-4 sm:flex-row sm:justify-end">
+				<Button type="button" variant="outline" onclick={() => (addDialogOpen = false)}>Batal</Button>
+				<Button type="submit">Simpan</Button>
+			</div>
+		</form>
 	</DialogContent>
 </Dialog>

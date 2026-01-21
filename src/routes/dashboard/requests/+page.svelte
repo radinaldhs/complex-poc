@@ -71,12 +71,10 @@
 	}
 </script>
 
-<div class="space-y-6">
-	<div class="flex items-center justify-between">
-		<div>
-			<h1 class="text-3xl font-bold tracking-tight">Pengajuan</h1>
-			<p class="text-muted-foreground">Manajemen pengajuan renovasi dan perbaikan</p>
-		</div>
+<div class="space-y-4 sm:space-y-6">
+	<div>
+		<h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Pengajuan</h1>
+		<p class="text-sm text-muted-foreground sm:text-base">Manajemen pengajuan renovasi dan perbaikan</p>
 	</div>
 
 	<!-- Tabs -->
@@ -105,36 +103,38 @@
 
 	<!-- Renovation Requests -->
 	{#if activeTab === 'renovation'}
-		<div class="space-y-4">
+		<div class="space-y-3 sm:space-y-4">
 			{#each renovationRequests as request}
 				{@const statusConfig = getStatusConfig(request.status)}
 				<Card>
-					<CardContent class="pt-6">
-						<div class="grid gap-4 md:grid-cols-12">
-							<div class="md:col-span-3">
+					<CardContent class="p-4 sm:pt-6">
+						<div class="grid gap-3 sm:gap-4 grid-cols-2 sm:grid-cols-4 lg:grid-cols-12">
+							<div class="col-span-1 sm:col-span-2 lg:col-span-3">
+								<p class="text-xs text-muted-foreground sm:hidden">Penghuni</p>
 								<p class="text-sm font-medium">{getResidentName(request.residentId)}</p>
-								<p class="text-sm text-muted-foreground">{getResidentHouse(request.residentId)}</p>
+								<p class="text-xs sm:text-sm text-muted-foreground">{getResidentHouse(request.residentId)}</p>
 							</div>
 
-							<div class="md:col-span-4">
-								<p class="font-semibold">{request.title}</p>
-								<p class="text-sm text-muted-foreground">{request.description}</p>
-								<div class="mt-2 text-xs text-muted-foreground">
+							<div class="col-span-2 sm:col-span-2 lg:col-span-4">
+								<p class="text-sm sm:text-base font-semibold">{request.title}</p>
+								<p class="text-xs sm:text-sm text-muted-foreground line-clamp-2">{request.description}</p>
+								<div class="mt-1 sm:mt-2 text-xs text-muted-foreground">
 									{new Date(request.startDate).toLocaleDateString('id-ID')} - {new Date(
 										request.endDate
 									).toLocaleDateString('id-ID')}
 								</div>
 							</div>
 
-							<div class="md:col-span-2">
+							<div class="col-span-1 lg:col-span-2 hidden sm:block">
 								{#if request.estimatedCost}
-									<p class="text-sm text-muted-foreground">Estimasi Biaya</p>
-									<p class="font-semibold">{formatCurrency(request.estimatedCost)}</p>
+									<p class="text-xs sm:text-sm text-muted-foreground">Estimasi Biaya</p>
+									<p class="text-sm sm:text-base font-semibold">{formatCurrency(request.estimatedCost)}</p>
 								{/if}
 							</div>
 
-							<div class="md:col-span-2">
-								<span class="rounded-full px-2.5 py-1 text-xs font-medium {statusConfig.class}">
+							<div class="col-span-1 lg:col-span-2">
+								<p class="text-xs text-muted-foreground sm:hidden mb-1">Status</p>
+								<span class="rounded-full px-2 py-0.5 sm:px-2.5 sm:py-1 text-xs font-medium {statusConfig.class}">
 									{statusConfig.label}
 								</span>
 								<p class="mt-1 text-xs text-muted-foreground">
@@ -142,8 +142,8 @@
 								</p>
 							</div>
 
-							<div class="flex gap-2 md:col-span-1">
-								<Button variant="outline" size="sm" onclick={() => showRenovationDetail(request)}>Detail</Button>
+							<div class="col-span-2 sm:col-span-4 lg:col-span-1 flex gap-2 mt-2 sm:mt-0">
+								<Button variant="outline" size="sm" onclick={() => showRenovationDetail(request)} class="flex-1 sm:flex-none">Detail</Button>
 							</div>
 						</div>
 
@@ -161,22 +161,23 @@
 
 	<!-- Repair Requests -->
 	{#if activeTab === 'repair'}
-		<div class="space-y-4">
+		<div class="space-y-3 sm:space-y-4">
 			{#each repairRequests as request}
 				{@const statusConfig = getStatusConfig(request.status)}
 				{@const priorityConfig = getPriorityConfig(request.priority)}
 				<Card>
-					<CardContent class="pt-6">
-						<div class="grid gap-4 md:grid-cols-12">
-							<div class="md:col-span-3">
+					<CardContent class="p-4 sm:pt-6">
+						<div class="grid gap-3 sm:gap-4 grid-cols-2 sm:grid-cols-4 lg:grid-cols-12">
+							<div class="col-span-1 sm:col-span-2 lg:col-span-3">
+								<p class="text-xs text-muted-foreground sm:hidden">Penghuni</p>
 								<p class="text-sm font-medium">{getResidentName(request.residentId)}</p>
-								<p class="text-sm text-muted-foreground">{getResidentHouse(request.residentId)}</p>
+								<p class="text-xs sm:text-sm text-muted-foreground">{getResidentHouse(request.residentId)}</p>
 							</div>
 
-							<div class="md:col-span-4">
-								<p class="font-semibold">{request.title}</p>
-								<p class="text-sm text-muted-foreground">{request.description}</p>
-								<div class="mt-2 flex items-center gap-2">
+							<div class="col-span-2 sm:col-span-2 lg:col-span-4">
+								<p class="text-sm sm:text-base font-semibold">{request.title}</p>
+								<p class="text-xs sm:text-sm text-muted-foreground line-clamp-2">{request.description}</p>
+								<div class="mt-1 sm:mt-2 flex flex-wrap items-center gap-1 sm:gap-2">
 									<span class="rounded-full px-2 py-0.5 text-xs font-medium capitalize {priorityConfig.class}">
 										{priorityConfig.label}
 									</span>
@@ -186,15 +187,16 @@
 								</div>
 							</div>
 
-							<div class="md:col-span-2">
+							<div class="col-span-1 lg:col-span-2 hidden sm:block">
 								{#if request.estimatedCost}
-									<p class="text-sm text-muted-foreground">Estimasi Biaya</p>
-									<p class="font-semibold">{formatCurrency(request.estimatedCost)}</p>
+									<p class="text-xs sm:text-sm text-muted-foreground">Estimasi Biaya</p>
+									<p class="text-sm sm:text-base font-semibold">{formatCurrency(request.estimatedCost)}</p>
 								{/if}
 							</div>
 
-							<div class="md:col-span-2">
-								<span class="rounded-full px-2.5 py-1 text-xs font-medium {statusConfig.class}">
+							<div class="col-span-1 lg:col-span-2">
+								<p class="text-xs text-muted-foreground sm:hidden mb-1">Status</p>
+								<span class="rounded-full px-2 py-0.5 sm:px-2.5 sm:py-1 text-xs font-medium {statusConfig.class}">
 									{statusConfig.label}
 								</span>
 								<p class="mt-1 text-xs text-muted-foreground">
@@ -202,8 +204,8 @@
 								</p>
 							</div>
 
-							<div class="flex gap-2 md:col-span-1">
-								<Button variant="outline" size="sm" onclick={() => showRepairDetail(request)}>Detail</Button>
+							<div class="col-span-2 sm:col-span-4 lg:col-span-1 flex gap-2 mt-2 sm:mt-0">
+								<Button variant="outline" size="sm" onclick={() => showRepairDetail(request)} class="flex-1 sm:flex-none">Detail</Button>
 							</div>
 						</div>
 
@@ -222,7 +224,7 @@
 
 <!-- Renovation Detail Dialog -->
 <Dialog bind:open={renovationDetailOpen}>
-	<DialogContent class="max-w-3xl max-h-[90vh] overflow-y-auto">
+	<DialogContent class="w-[95vw] max-w-3xl max-h-[85vh] sm:max-h-[90vh] overflow-y-auto">
 		<DialogHeader>
 			<DialogTitle>Detail Pengajuan Renovasi</DialogTitle>
 		</DialogHeader>
@@ -336,7 +338,7 @@
 
 <!-- Repair Detail Dialog -->
 <Dialog bind:open={repairDetailOpen}>
-	<DialogContent class="max-w-3xl max-h-[90vh] overflow-y-auto">
+	<DialogContent class="w-[95vw] max-w-3xl max-h-[85vh] sm:max-h-[90vh] overflow-y-auto">
 		<DialogHeader>
 			<DialogTitle>Detail Pengajuan Perbaikan</DialogTitle>
 		</DialogHeader>

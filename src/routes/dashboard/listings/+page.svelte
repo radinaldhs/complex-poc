@@ -2,6 +2,10 @@
 	import { Card, CardContent, CardHeader, CardTitle } from '$lib/components/ui/card';
 	import { Button } from '$lib/components/ui/button';
 	import { Dialog, DialogContent, DialogHeader, DialogTitle } from '$lib/components/ui/dialog';
+	import { Input } from '$lib/components/ui/input';
+	import { Label } from '$lib/components/ui/label';
+	import { Textarea } from '$lib/components/ui/textarea';
+	import * as Select from '$lib/components/ui/select';
 	import { mockListings } from '$lib/data/mock-data';
 	import type { PropertyListing } from '$lib/types';
 	import { Building, Phone, Mail, Home, Bed, Bath, Maximize, Plus, Calendar, User, MapPin, FileText } from 'lucide-svelte';
@@ -11,6 +15,22 @@
 	let selectedListing = $state<PropertyListing | null>(null);
 	let detailDialogOpen = $state(false);
 	let addDialogOpen = $state(false);
+
+	// Form state
+	let formData = $state({
+		houseNumber: '',
+		type: '' as string,
+		title: '',
+		description: '',
+		price: '',
+		area: '',
+		bedrooms: '',
+		bathrooms: '',
+		contactName: '',
+		contactPhone: '',
+		contactEmail: '',
+		status: 'draft' as string
+	});
 
 	function formatCurrency(amount: number): string {
 		return new Intl.NumberFormat('id-ID', {
@@ -45,24 +65,49 @@
 	}
 
 	function showAdd() {
+		resetForm();
 		addDialogOpen = true;
+	}
+
+	function resetForm() {
+		formData = {
+			houseNumber: '',
+			type: '',
+			title: '',
+			description: '',
+			price: '',
+			area: '',
+			bedrooms: '',
+			bathrooms: '',
+			contactName: '',
+			contactPhone: '',
+			contactEmail: '',
+			status: 'draft'
+		};
+	}
+
+	function handleSubmit(e: Event) {
+		e.preventDefault();
+		console.log('New listing:', formData);
+		addDialogOpen = false;
+		resetForm();
 	}
 </script>
 
-<div class="space-y-6">
-	<div class="flex items-center justify-between">
+<div class="space-y-4 sm:space-y-6">
+	<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 		<div>
-			<h1 class="text-3xl font-bold tracking-tight">Jual & Sewa Rumah</h1>
-			<p class="text-muted-foreground">Manajemen listing properti jual dan sewa</p>
+			<h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Jual & Sewa Rumah</h1>
+			<p class="text-sm text-muted-foreground sm:text-base">Manajemen listing properti jual dan sewa</p>
 		</div>
-		<Button onclick={showAdd}>
+		<Button onclick={showAdd} class="w-full sm:w-auto">
 			<Plus class="mr-2 h-4 w-4" />
 			Tambah Listing
 		</Button>
 	</div>
 
 	<!-- Summary Cards -->
-	<div class="grid gap-4 md:grid-cols-4">
+	<div class="grid gap-3 grid-cols-2 sm:gap-4 lg:grid-cols-4">
 		<Card>
 			<CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
 				<CardTitle class="text-sm font-medium">Total Listing</CardTitle>
@@ -115,7 +160,7 @@
 	</div>
 
 	<!-- Listings -->
-	<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+	<div class="grid gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
 		{#each listings as listing}
 			{@const statusConfig = getStatusConfig(listing.status)}
 			<Card>
@@ -202,7 +247,7 @@
 
 <!-- Detail Dialog -->
 <Dialog bind:open={detailDialogOpen}>
-	<DialogContent class="max-w-3xl max-h-[90vh] overflow-y-auto">
+	<DialogContent class="w-[95vw] max-w-3xl max-h-[85vh] sm:max-h-[90vh] overflow-y-auto">
 		<DialogHeader>
 			<DialogTitle>Detail Listing Properti</DialogTitle>
 		</DialogHeader>
@@ -367,29 +412,118 @@
 
 <!-- Add Dialog -->
 <Dialog bind:open={addDialogOpen}>
-	<DialogContent>
+	<DialogContent class="w-[95vw] max-w-2xl max-h-[85vh] sm:max-h-[90vh] overflow-y-auto">
 		<DialogHeader>
 			<DialogTitle>Tambah Listing Baru</DialogTitle>
 		</DialogHeader>
-		<div class="space-y-4">
-			<p class="text-sm text-muted-foreground">
-				Form pembuatan listing baru akan ditampilkan di sini. Pada implementasi penuh, form ini akan mencakup:
-			</p>
-			<ul class="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-				<li>Pilih nomor rumah</li>
-				<li>Pilih tipe (Jual/Sewa)</li>
-				<li>Input judul dan deskripsi</li>
-				<li>Input harga</li>
-				<li>Input spesifikasi (luas, kamar tidur, kamar mandi)</li>
-				<li>Pilih fasilitas yang tersedia</li>
-				<li>Upload foto properti</li>
-				<li>Input informasi kontak</li>
-				<li>Set status listing (Draft/Public/Private)</li>
-			</ul>
-			<div class="flex justify-end gap-2 pt-4">
-				<Button variant="outline" onclick={() => (addDialogOpen = false)}>Batal</Button>
-				<Button onclick={() => { addDialogOpen = false; }}>Simpan</Button>
+		<form onsubmit={handleSubmit} class="space-y-4">
+			<div class="grid gap-4 sm:grid-cols-2">
+				<div class="space-y-2">
+					<Label for="listingHouse">Nomor Rumah <span class="text-destructive">*</span></Label>
+					<Input id="listingHouse" bind:value={formData.houseNumber} placeholder="A-01" required />
+				</div>
+
+				<div class="space-y-2">
+					<Label>Tipe Listing <span class="text-destructive">*</span></Label>
+					<Select.Root type="single" bind:value={formData.type}>
+						<Select.Trigger class="w-full">
+							{#if formData.type === 'sale'}
+								Dijual
+							{:else if formData.type === 'rent'}
+								Disewakan
+							{:else}
+								<span class="text-muted-foreground">Pilih tipe</span>
+							{/if}
+						</Select.Trigger>
+						<Select.Content>
+							<Select.Item value="sale">Dijual</Select.Item>
+							<Select.Item value="rent">Disewakan</Select.Item>
+						</Select.Content>
+					</Select.Root>
+				</div>
+
+				<div class="space-y-2 sm:col-span-2">
+					<Label for="listingTitle">Judul <span class="text-destructive">*</span></Label>
+					<Input id="listingTitle" bind:value={formData.title} placeholder="Rumah Minimalis Modern 2 Lantai" required />
+				</div>
+
+				<div class="space-y-2 sm:col-span-2">
+					<Label for="listingDesc">Deskripsi</Label>
+					<Textarea id="listingDesc" bind:value={formData.description} placeholder="Deskripsi properti..." rows={3} />
+				</div>
+
+				<div class="space-y-2">
+					<Label for="listingPrice">Harga <span class="text-destructive">*</span></Label>
+					<Input id="listingPrice" type="number" bind:value={formData.price} placeholder="1500000000" required />
+				</div>
+
+				<div class="space-y-2">
+					<Label for="listingArea">Luas Tanah (m²) <span class="text-destructive">*</span></Label>
+					<Input id="listingArea" type="number" bind:value={formData.area} placeholder="120" required />
+				</div>
+
+				<div class="space-y-2">
+					<Label for="listingBed">Kamar Tidur <span class="text-destructive">*</span></Label>
+					<Input id="listingBed" type="number" bind:value={formData.bedrooms} placeholder="3" required />
+				</div>
+
+				<div class="space-y-2">
+					<Label for="listingBath">Kamar Mandi <span class="text-destructive">*</span></Label>
+					<Input id="listingBath" type="number" bind:value={formData.bathrooms} placeholder="2" required />
+				</div>
 			</div>
-		</div>
+
+			<div class="border-t pt-4">
+				<h4 class="mb-3 font-medium">Informasi Kontak</h4>
+				<div class="grid gap-4 sm:grid-cols-2">
+					<div class="space-y-2">
+						<Label for="contactName">Nama Kontak <span class="text-destructive">*</span></Label>
+						<Input id="contactName" bind:value={formData.contactName} placeholder="Nama lengkap" required />
+					</div>
+
+					<div class="space-y-2">
+						<Label for="contactPhone">No. Telepon <span class="text-destructive">*</span></Label>
+						<Input id="contactPhone" bind:value={formData.contactPhone} placeholder="08xxxxxxxxxx" required />
+					</div>
+
+					<div class="space-y-2">
+						<Label for="contactEmail">Email</Label>
+						<Input id="contactEmail" type="email" bind:value={formData.contactEmail} placeholder="email@example.com" />
+					</div>
+
+					<div class="space-y-2">
+						<Label>Status <span class="text-destructive">*</span></Label>
+						<Select.Root type="single" bind:value={formData.status}>
+							<Select.Trigger class="w-full">
+								{#if formData.status === 'draft'}
+									Draft
+								{:else if formData.status === 'public'}
+									Publik
+								{:else if formData.status === 'private'}
+									Private
+								{:else}
+									<span class="text-muted-foreground">Pilih status</span>
+								{/if}
+							</Select.Trigger>
+							<Select.Content>
+								<Select.Item value="draft">Draft</Select.Item>
+								<Select.Item value="public">Publik</Select.Item>
+								<Select.Item value="private">Private</Select.Item>
+							</Select.Content>
+						</Select.Root>
+					</div>
+				</div>
+			</div>
+
+			<div class="space-y-2">
+				<Label for="listingPhotos">Upload Foto</Label>
+				<Input id="listingPhotos" type="file" accept="image/*" multiple />
+			</div>
+
+			<div class="flex flex-col-reverse gap-2 pt-4 sm:flex-row sm:justify-end">
+				<Button type="button" variant="outline" onclick={() => (addDialogOpen = false)}>Batal</Button>
+				<Button type="submit">Simpan</Button>
+			</div>
+		</form>
 	</DialogContent>
 </Dialog>

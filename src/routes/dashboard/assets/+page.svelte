@@ -2,6 +2,10 @@
 	import { Card, CardContent, CardHeader, CardTitle } from '$lib/components/ui/card';
 	import { Button } from '$lib/components/ui/button';
 	import { Dialog, DialogContent, DialogHeader, DialogTitle } from '$lib/components/ui/dialog';
+	import { Input } from '$lib/components/ui/input';
+	import { Label } from '$lib/components/ui/label';
+	import { Textarea } from '$lib/components/ui/textarea';
+	import * as Select from '$lib/components/ui/select';
 	import { mockAssets } from '$lib/data/mock-data';
 	import type { Asset } from '$lib/types';
 	import { Package, Plus, AlertCircle, CheckCircle, Calendar, MapPin, Barcode, DollarSign, Hash } from 'lucide-svelte';
@@ -12,6 +16,31 @@
 	let detailDialogOpen = $state(false);
 	let addDialogOpen = $state(false);
 	let mutationDialogOpen = $state(false);
+
+	// Asset form state
+	let assetForm = $state({
+		name: '',
+		category: '',
+		barcode: '',
+		quantity: '',
+		unit: '',
+		purchaseDate: '',
+		purchasePrice: '',
+		condition: '' as string,
+		location: '',
+		notes: '',
+		lowStockThreshold: '',
+		expiryDate: ''
+	});
+
+	// Mutation form state
+	let mutationForm = $state({
+		assetId: '' as string,
+		type: '' as string,
+		quantity: '',
+		date: '',
+		notes: ''
+	});
 
 	function formatCurrency(amount: number): string {
 		return new Intl.NumberFormat('id-ID', {
@@ -49,29 +78,57 @@
 	}
 
 	function showAdd() {
+		resetAssetForm();
 		addDialogOpen = true;
 	}
 
 	function showMutation() {
+		resetMutationForm();
 		mutationDialogOpen = true;
+	}
+
+	function resetAssetForm() {
+		assetForm = {
+			name: '', category: '', barcode: '', quantity: '', unit: '',
+			purchaseDate: '', purchasePrice: '', condition: '', location: '',
+			notes: '', lowStockThreshold: '', expiryDate: ''
+		};
+	}
+
+	function resetMutationForm() {
+		mutationForm = { assetId: '', type: '', quantity: '', date: '', notes: '' };
+	}
+
+	function handleAssetSubmit(e: Event) {
+		e.preventDefault();
+		console.log('New asset:', assetForm);
+		addDialogOpen = false;
+		resetAssetForm();
+	}
+
+	function handleMutationSubmit(e: Event) {
+		e.preventDefault();
+		console.log('New mutation:', mutationForm);
+		mutationDialogOpen = false;
+		resetMutationForm();
 	}
 
 	const lowStockAssets = assets.filter(isLowStock);
 	const totalValue = assets.reduce((sum, a) => sum + (a.purchasePrice || 0) * a.quantity, 0);
 </script>
 
-<div class="space-y-6">
-	<div class="flex items-center justify-between">
+<div class="space-y-4 sm:space-y-6">
+	<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 		<div>
-			<h1 class="text-3xl font-bold tracking-tight">Manajemen Aset</h1>
-			<p class="text-muted-foreground">Inventaris dan tracking aset kompleks</p>
+			<h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Manajemen Aset</h1>
+			<p class="text-sm text-muted-foreground sm:text-base">Inventaris dan tracking aset kompleks</p>
 		</div>
-		<div class="flex gap-2">
-			<Button variant="outline" onclick={showMutation}>
+		<div class="flex flex-col gap-2 sm:flex-row">
+			<Button variant="outline" onclick={showMutation} class="w-full sm:w-auto">
 				<Plus class="mr-2 h-4 w-4" />
 				Mutasi Stok
 			</Button>
-			<Button onclick={showAdd}>
+			<Button onclick={showAdd} class="w-full sm:w-auto">
 				<Plus class="mr-2 h-4 w-4" />
 				Tambah Aset
 			</Button>
@@ -79,7 +136,7 @@
 	</div>
 
 	<!-- Summary Cards -->
-	<div class="grid gap-4 md:grid-cols-4">
+	<div class="grid gap-3 grid-cols-2 sm:gap-4 lg:grid-cols-4">
 		<Card>
 			<CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
 				<CardTitle class="text-sm font-medium">Total Aset</CardTitle>
@@ -128,22 +185,22 @@
 	</div>
 
 	<!-- Asset List -->
-	<div class="space-y-4">
+	<div class="space-y-3 sm:space-y-4">
 		{#each assets as asset}
 			{@const conditionConfig = getConditionConfig(asset.condition)}
 			{@const lowStock = isLowStock(asset)}
 			<Card class={lowStock ? 'border-destructive' : ''}>
-				<CardContent class="pt-6">
-					<div class="grid gap-4 md:grid-cols-12">
+				<CardContent class="p-4 sm:pt-6">
+					<div class="grid gap-3 sm:gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-12">
 						<!-- Asset Info -->
-						<div class="md:col-span-3">
+						<div class="col-span-2 sm:col-span-1 lg:col-span-3">
 							<div class="flex items-start gap-2">
 								{#if lowStock}
 									<AlertCircle class="mt-1 h-4 w-4 text-destructive" />
 								{/if}
 								<div>
-									<p class="font-semibold">{asset.name}</p>
-									<p class="text-sm text-muted-foreground">{asset.category}</p>
+									<p class="text-sm sm:text-base font-semibold">{asset.name}</p>
+									<p class="text-xs sm:text-sm text-muted-foreground">{asset.category}</p>
 									{#if asset.barcode}
 										<p class="mt-1 text-xs text-muted-foreground">{asset.barcode}</p>
 									{/if}
@@ -152,9 +209,9 @@
 						</div>
 
 						<!-- Stock -->
-						<div class="md:col-span-2">
-							<p class="text-sm text-muted-foreground">Stok</p>
-							<p class="font-semibold {lowStock ? 'text-destructive' : ''}">
+						<div class="col-span-1 lg:col-span-2">
+							<p class="text-xs sm:text-sm text-muted-foreground">Stok</p>
+							<p class="text-sm sm:text-base font-semibold {lowStock ? 'text-destructive' : ''}">
 								{asset.quantity} {asset.unit}
 							</p>
 							{#if asset.lowStockThreshold}
@@ -163,23 +220,23 @@
 						</div>
 
 						<!-- Location -->
-						<div class="md:col-span-2">
+						<div class="col-span-1 lg:col-span-2 hidden sm:block">
 							{#if asset.location}
-								<div class="flex items-center text-sm text-muted-foreground">
-									<MapPin class="mr-1 h-4 w-4" />
+								<div class="flex items-center text-xs sm:text-sm text-muted-foreground">
+									<MapPin class="mr-1 h-3 w-3 sm:h-4 sm:w-4" />
 									{asset.location}
 								</div>
 							{/if}
 							{#if asset.purchaseDate}
-								<div class="mt-1 flex items-center text-sm text-muted-foreground">
-									<Calendar class="mr-1 h-4 w-4" />
+								<div class="mt-1 flex items-center text-xs sm:text-sm text-muted-foreground">
+									<Calendar class="mr-1 h-3 w-3 sm:h-4 sm:w-4" />
 									{formatDate(asset.purchaseDate)}
 								</div>
 							{/if}
 						</div>
 
 						<!-- Value -->
-						<div class="md:col-span-2">
+						<div class="col-span-1 lg:col-span-2 hidden lg:block">
 							{#if asset.purchasePrice}
 								<p class="text-sm text-muted-foreground">Harga Beli</p>
 								<p class="font-semibold">{formatCurrency(asset.purchasePrice)}</p>
@@ -190,8 +247,9 @@
 						</div>
 
 						<!-- Condition -->
-						<div class="md:col-span-2">
-							<span class="rounded-full px-2.5 py-1 text-xs font-medium {conditionConfig.class}">
+						<div class="col-span-1 lg:col-span-2">
+							<p class="text-xs text-muted-foreground sm:hidden mb-1">Kondisi</p>
+							<span class="rounded-full px-2 py-0.5 sm:px-2.5 sm:py-1 text-xs font-medium {conditionConfig.class}">
 								<svelte:component this={conditionConfig.icon} class="mr-1 inline h-3 w-3" />
 								{conditionConfig.label}
 							</span>
@@ -203,8 +261,8 @@
 						</div>
 
 						<!-- Actions -->
-						<div class="flex gap-2 md:col-span-1">
-							<Button variant="outline" size="sm" onclick={() => showDetail(asset)}>Detail</Button>
+						<div class="col-span-2 sm:col-span-3 lg:col-span-1 flex gap-2 mt-2 sm:mt-0">
+							<Button variant="outline" size="sm" onclick={() => showDetail(asset)} class="flex-1 sm:flex-none">Detail</Button>
 						</div>
 					</div>
 
@@ -231,7 +289,7 @@
 
 <!-- Detail Dialog -->
 <Dialog bind:open={detailDialogOpen}>
-	<DialogContent class="max-w-3xl max-h-[90vh] overflow-y-auto">
+	<DialogContent class="w-[95vw] max-w-3xl max-h-[85vh] sm:max-h-[90vh] overflow-y-auto">
 		<DialogHeader>
 			<DialogTitle>Detail Aset</DialogTitle>
 		</DialogHeader>
@@ -398,56 +456,169 @@
 
 <!-- Add Dialog -->
 <Dialog bind:open={addDialogOpen}>
-	<DialogContent>
+	<DialogContent class="w-[95vw] max-w-2xl max-h-[85vh] sm:max-h-[90vh] overflow-y-auto">
 		<DialogHeader>
 			<DialogTitle>Tambah Aset Baru</DialogTitle>
 		</DialogHeader>
-		<div class="space-y-4">
-			<p class="text-sm text-muted-foreground">
-				Form penambahan aset baru akan ditampilkan di sini. Pada implementasi penuh, form ini akan mencakup:
-			</p>
-			<ul class="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-				<li>Input nama aset</li>
-				<li>Pilih kategori</li>
-				<li>Generate/input barcode dan serial number</li>
-				<li>Input jumlah stok dan satuan</li>
-				<li>Set batas stok minimum</li>
-				<li>Input harga beli dan tanggal pembelian</li>
-				<li>Set lokasi penyimpanan</li>
-				<li>Set tanggal kadaluarsa (jika applicable)</li>
-				<li>Pilih kondisi aset</li>
-				<li>Tambah catatan tambahan</li>
-			</ul>
-			<div class="flex justify-end gap-2 pt-4">
-				<Button variant="outline" onclick={() => (addDialogOpen = false)}>Batal</Button>
-				<Button onclick={() => { addDialogOpen = false; }}>Simpan</Button>
+		<form onsubmit={handleAssetSubmit} class="space-y-4">
+			<div class="grid gap-4 sm:grid-cols-2">
+				<div class="space-y-2">
+					<Label for="assetName">Nama Aset <span class="text-destructive">*</span></Label>
+					<Input id="assetName" bind:value={assetForm.name} placeholder="Nama aset" required />
+				</div>
+
+				<div class="space-y-2">
+					<Label for="assetCategory">Kategori <span class="text-destructive">*</span></Label>
+					<Input id="assetCategory" bind:value={assetForm.category} placeholder="Elektronik, ATK, dll" required />
+				</div>
+
+				<div class="space-y-2">
+					<Label for="assetBarcode">Barcode</Label>
+					<Input id="assetBarcode" bind:value={assetForm.barcode} placeholder="Kode barcode" />
+				</div>
+
+				<div class="space-y-2">
+					<Label>Kondisi <span class="text-destructive">*</span></Label>
+					<Select.Root type="single" bind:value={assetForm.condition}>
+						<Select.Trigger class="w-full">
+							{#if assetForm.condition === 'good'}
+								Baik
+							{:else if assetForm.condition === 'fair'}
+								Cukup
+							{:else if assetForm.condition === 'damaged'}
+								Rusak
+							{:else}
+								<span class="text-muted-foreground">Pilih kondisi</span>
+							{/if}
+						</Select.Trigger>
+						<Select.Content>
+							<Select.Item value="good">Baik</Select.Item>
+							<Select.Item value="fair">Cukup</Select.Item>
+							<Select.Item value="damaged">Rusak</Select.Item>
+						</Select.Content>
+					</Select.Root>
+				</div>
+
+				<div class="space-y-2">
+					<Label for="assetQty">Jumlah Stok <span class="text-destructive">*</span></Label>
+					<Input id="assetQty" type="number" bind:value={assetForm.quantity} placeholder="10" required />
+				</div>
+
+				<div class="space-y-2">
+					<Label for="assetUnit">Satuan <span class="text-destructive">*</span></Label>
+					<Input id="assetUnit" bind:value={assetForm.unit} placeholder="pcs, unit, kg, dll" required />
+				</div>
+
+				<div class="space-y-2">
+					<Label for="assetMinStock">Batas Stok Minimum</Label>
+					<Input id="assetMinStock" type="number" bind:value={assetForm.lowStockThreshold} placeholder="5" />
+				</div>
+
+				<div class="space-y-2">
+					<Label for="assetLocation">Lokasi Penyimpanan</Label>
+					<Input id="assetLocation" bind:value={assetForm.location} placeholder="Gudang, Pos Satpam, dll" />
+				</div>
+
+				<div class="space-y-2">
+					<Label for="assetPrice">Harga Beli</Label>
+					<Input id="assetPrice" type="number" bind:value={assetForm.purchasePrice} placeholder="100000" />
+				</div>
+
+				<div class="space-y-2">
+					<Label for="assetPurchaseDate">Tanggal Pembelian</Label>
+					<Input id="assetPurchaseDate" type="date" bind:value={assetForm.purchaseDate} />
+				</div>
+
+				<div class="space-y-2">
+					<Label for="assetExpiry">Tanggal Kadaluarsa</Label>
+					<Input id="assetExpiry" type="date" bind:value={assetForm.expiryDate} />
+				</div>
 			</div>
-		</div>
+
+			<div class="space-y-2">
+				<Label for="assetNotes">Catatan</Label>
+				<Textarea id="assetNotes" bind:value={assetForm.notes} placeholder="Catatan tambahan (opsional)" rows={3} />
+			</div>
+
+			<div class="flex flex-col-reverse gap-2 pt-4 sm:flex-row sm:justify-end">
+				<Button type="button" variant="outline" onclick={() => (addDialogOpen = false)}>Batal</Button>
+				<Button type="submit">Simpan</Button>
+			</div>
+		</form>
 	</DialogContent>
 </Dialog>
 
 <!-- Mutation Dialog -->
 <Dialog bind:open={mutationDialogOpen}>
-	<DialogContent>
+	<DialogContent class="w-[95vw] max-w-2xl max-h-[85vh] sm:max-h-[90vh] overflow-y-auto">
 		<DialogHeader>
 			<DialogTitle>Mutasi Stok</DialogTitle>
 		</DialogHeader>
-		<div class="space-y-4">
-			<p class="text-sm text-muted-foreground">
-				Form mutasi stok akan ditampilkan di sini. Pada implementasi penuh, form ini akan mencakup:
-			</p>
-			<ul class="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-				<li>Pilih aset dari dropdown</li>
-				<li>Pilih tipe mutasi: Masuk / Keluar / Penyesuaian / Rusak</li>
-				<li>Input jumlah mutasi</li>
-				<li>Input tanggal mutasi</li>
-				<li>Input keterangan/alasan mutasi</li>
-				<li>Preview stok sebelum dan sesudah mutasi</li>
-			</ul>
-			<div class="flex justify-end gap-2 pt-4">
-				<Button variant="outline" onclick={() => (mutationDialogOpen = false)}>Batal</Button>
-				<Button onclick={() => { mutationDialogOpen = false; }}>Simpan</Button>
+		<form onsubmit={handleMutationSubmit} class="space-y-4">
+			<div class="grid gap-4 sm:grid-cols-2">
+				<div class="space-y-2 sm:col-span-2">
+					<Label>Pilih Aset <span class="text-destructive">*</span></Label>
+					<Select.Root type="single" bind:value={mutationForm.assetId}>
+						<Select.Trigger class="w-full">
+							{#if mutationForm.assetId}
+								{assets.find(a => a.id === mutationForm.assetId)?.name || 'Pilih aset'}
+							{:else}
+								<span class="text-muted-foreground">Pilih aset</span>
+							{/if}
+						</Select.Trigger>
+						<Select.Content>
+							{#each assets as asset}
+								<Select.Item value={asset.id}>{asset.name} ({asset.quantity} {asset.unit})</Select.Item>
+							{/each}
+						</Select.Content>
+					</Select.Root>
+				</div>
+
+				<div class="space-y-2">
+					<Label>Tipe Mutasi <span class="text-destructive">*</span></Label>
+					<Select.Root type="single" bind:value={mutationForm.type}>
+						<Select.Trigger class="w-full">
+							{#if mutationForm.type === 'in'}
+								Masuk
+							{:else if mutationForm.type === 'out'}
+								Keluar
+							{:else if mutationForm.type === 'adjustment'}
+								Penyesuaian
+							{:else if mutationForm.type === 'damaged'}
+								Rusak
+							{:else}
+								<span class="text-muted-foreground">Pilih tipe</span>
+							{/if}
+						</Select.Trigger>
+						<Select.Content>
+							<Select.Item value="in">Masuk</Select.Item>
+							<Select.Item value="out">Keluar</Select.Item>
+							<Select.Item value="adjustment">Penyesuaian</Select.Item>
+							<Select.Item value="damaged">Rusak</Select.Item>
+						</Select.Content>
+					</Select.Root>
+				</div>
+
+				<div class="space-y-2">
+					<Label for="mutationQty">Jumlah <span class="text-destructive">*</span></Label>
+					<Input id="mutationQty" type="number" bind:value={mutationForm.quantity} placeholder="5" required />
+				</div>
+
+				<div class="space-y-2 sm:col-span-2">
+					<Label for="mutationDate">Tanggal <span class="text-destructive">*</span></Label>
+					<Input id="mutationDate" type="date" bind:value={mutationForm.date} required />
+				</div>
+
+				<div class="space-y-2 sm:col-span-2">
+					<Label for="mutationNotes">Keterangan</Label>
+					<Textarea id="mutationNotes" bind:value={mutationForm.notes} placeholder="Alasan mutasi (opsional)" rows={3} />
+				</div>
 			</div>
-		</div>
+
+			<div class="flex flex-col-reverse gap-2 pt-4 sm:flex-row sm:justify-end">
+				<Button type="button" variant="outline" onclick={() => (mutationDialogOpen = false)}>Batal</Button>
+				<Button type="submit">Simpan</Button>
+			</div>
+		</form>
 	</DialogContent>
 </Dialog>
